@@ -174,8 +174,44 @@ Have parameters:
 * ``` json: String ``` - json body, demands parameter
 * ``` headers: Params? ``` - headers used if not null
 
-### Send okhttp3.Request without processing
-
-### Send okhttp3.Request with processing
-
 ### Send using RequestMethod
+Response, String and Call will be mapped automatically 
+```kotlin
+	val method = GetMethod<String>().apply {
+		url = "/api/something"
+	}
+
+	// String will be mapped automatically
+	val expectedString = client.send(String::class, method)
+	val responseString = expectedString.block()
+```
+
+For mapping response to custom model we need create mapper 
+
+Our model:
+```kotlin
+data class AwesomeModel(
+		val info1: String,
+		val info2: String
+)
+```
+
+For creating mapper need implement ResponseMapper interface
+```kotlin
+class AwesomeModelResponseMapper : ResponseMapper<AwesomeModel> {
+	override fun map(response: Response): AwesomeModel {
+		val body = response.stringBody()
+		return AwesomeModel("", body!!)
+	}
+}
+```
+
+And send it via client 
+```kotlin
+	val method2 = GetMethod<AwesomeModel>().apply {
+		url = "/api/something/awesome"
+		responseMapper = AwesomeModelResponseMapper::class
+	}
+
+	val awesomeResponse = client.send(AwesomeModel::class, method2).block()
+```
