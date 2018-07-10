@@ -185,6 +185,13 @@ Response, String and Call will be mapped automatically
 	val expectedString = client.send(String::class, method)
 	val responseString = expectedString.block()
 ```
+This method return instance of Expected 
+We can invoke Expected to get our mapped response in different ways
+```kotlin
+expected.block() // synchronous operation
+expected.async() // asynchronous operation
+expected.fakeAsync() // synchronous operation wrapped in CompletableFuture
+```
 
 For mapping response to custom model we need create mapper 
 
